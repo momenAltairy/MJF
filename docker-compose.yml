@@ -1,0 +1,45 @@
+version: '3.8'
+
+networks:
+  jmeter-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+services:
+  jmeter-worker1:
+    image: alpine/jmeter:5.6.3
+    container_name: jmeter-worker1
+    networks:
+      jmeter-network:
+        ipv4_address: 172.20.0.10
+    volumes:
+      - ./modular_jmeter_framework:/mnt/jmeter
+    working_dir: /mnt/jmeter
+    environment:
+      - JMETER_HOME=/opt/apache-jmeter-5.6.3
+      - JVM_ARGS=-Djava.rmi.server.hostname=172.20.0.10 -Dserver.rmi.ssl.disable=true
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["$$JMETER_HOME/bin/jmeter-server"]
+    ports:
+      - "1099:1099"
+      - "50000:50000"
+    
+  jmeter-worker2:
+    image: alpine/jmeter:5.6.3
+    container_name: jmeter-worker2
+    networks:
+      jmeter-network:
+        ipv4_address: 172.20.0.11
+    volumes:
+      - ./modular_jmeter_framework:/mnt/jmeter
+    working_dir: /mnt/jmeter
+    environment:
+      - JMETER_HOME=/opt/apache-jmeter-5.6.3
+      - JVM_ARGS=-Djava.rmi.server.hostname=172.20.0.11 -Dserver.rmi.ssl.disable=true
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["$$JMETER_HOME/bin/jmeter-server"]
+    ports:
+      - "1100:1099"
+      - "50001:50000"

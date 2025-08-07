@@ -1,0 +1,486 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Modular Framework Summarizing Results Plan">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="Input Properties Default">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="_run_id" elementType="Argument">
+            <stringProp name="Argument.name">_run_id</stringProp>
+            <stringProp name="Argument.value">${__P(_run_id,proj_sched_20250521_104058)}	</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_env" elementType="Argument">
+            <stringProp name="Argument.name">_env</stringProp>
+            <stringProp name="Argument.value">${__P(_env,qa)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_project_name" elementType="Argument">
+            <stringProp name="Argument.name">_project_name</stringProp>
+            <stringProp name="Argument.value">${__P(_project_name,proj)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_test_name" elementType="Argument">
+            <stringProp name="Argument.name">_test_name</stringProp>
+            <stringProp name="Argument.value">${__P(_test_name,test)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_test_schedule" elementType="Argument">
+            <stringProp name="Argument.name">_test_schedule</stringProp>
+            <stringProp name="Argument.value">${__P(_test_schedule,sched)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_protocol" elementType="Argument">
+            <stringProp name="Argument.name">_influx_protocol</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_protocol,http)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_host" elementType="Argument">
+            <stringProp name="Argument.name">_influx_host</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_host,localhost)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_port" elementType="Argument">
+            <stringProp name="Argument.name">_influx_port</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_port,8086)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_database" elementType="Argument">
+            <stringProp name="Argument.name">_influx_database</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_database,jmeter)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_username" elementType="Argument">
+            <stringProp name="Argument.name">_influx_username</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_username,admin)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_password" elementType="Argument">
+            <stringProp name="Argument.name">_influx_password</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_password,admin123)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </Arguments>
+      <hashTree/>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Summarize InfluxDB" enabled="true">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">1</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">1</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="BeanShell Sampler : init [Debug]" enabled="true">
+          <stringProp name="TestPlan.comments">Initialize params from run.properties for debug</stringProp>
+          <stringProp name="BeanShellSampler.query">String runPropsFile = &quot;D:/jmeter-workspace/modular_jmeter_framework_0.2_beta/run.properties&quot;; // Or use props.get(&quot;run_properties_path&quot;);
+
+try {
+    runProps = new java.util.Properties();
+    runProps.load(new java.io.FileInputStream(runPropsFile));
+    log.info(&quot;[INIT] Loaded &quot; + runPropsFile);
+
+    keys = new String[] {
+         &quot;_env&quot;, &quot;_project_name&quot;, &quot;_test_name&quot;, &quot;_test_schedule&quot;, 
+        &quot;_influx_protocol&quot;, &quot;_influx_host&quot;, &quot;_influx_port&quot;, &quot;_influx_database&quot;, &quot;_influx_username&quot;, &quot;_influx_password&quot;
+    };
+
+    for (i = 0; i &lt; keys.length; i++) {
+        k = keys[i];
+        val = runProps.getProperty( k); // read _run_id, _env, etc.
+        if (val != null) {
+            props.put(k, val); // store run_id, env, etc.
+            log.info(&quot;[OVERRIDE] &quot; + k + &quot; = &quot; + val);
+        } else {
+            log.warn(&quot;[SKIP] _&quot; + k + &quot; not found in run.properties&quot;);
+        }
+    }
+
+} catch (Exception e) {
+    log.error(&quot;[ERROR] Failed to read run.properties: &quot; + e.getMessage());
+}
+</stringProp>
+          <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+        </BeanShellSampler>
+        <hashTree/>
+        <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="BeanShell Sampler : InfluxDB summarize" enabled="false">
+          <stringProp name="BeanShellSampler.query">import java.io.*;
+import java.net.*;
+import java.util.regex.*;
+import java.text.SimpleDateFormat;
+import java.util.Base64;
+
+// --- Load config ---
+String influxHost = props.get(&quot;_influx_host&quot;);
+String influxPort = props.get(&quot;_influx_port&quot;);
+String db         = props.get(&quot;_influx_database&quot;);
+String user       = props.get(&quot;_influx_username&quot;);
+String pass       = props.get(&quot;_influx_password&quot;);
+
+String runId      = props.get(&quot;_run_id&quot;);
+String testName   = props.get(&quot;_test_name&quot;);
+String env        = props.get(&quot;_env&quot;);
+String schedule   = props.get(&quot;_test_schedule&quot;);
+String appName    = props.get(&quot;_project_name&quot;);
+String buildId    = props.get(&quot;_build_id&quot;);
+if (buildId == null) buildId = &quot;unknown&quot;;
+
+log.info(&quot;[CONFIG] run_id=&quot; + runId + &quot;, db=&quot; + db + &quot;, host=&quot; + influxHost + &quot;:&quot; + influxPort);
+
+// --- Encode and build time query URL ---
+String timeQuery = &quot;SELECT first(\&quot;responseTime\&quot;), last(\&quot;responseTime\&quot;) FROM jmeter WHERE \&quot;run_id\&quot; = &apos;&quot; + runId + &quot;&apos;&quot;;
+String encodedTimeQuery = timeQuery.replace(&quot; &quot;, &quot;%20&quot;).replace(&quot;\&quot;&quot;, &quot;%22&quot;).replace(&quot;=&quot;, &quot;%3D&quot;).replace(&quot;&apos;&quot;, &quot;%27&quot;);
+String timeQueryUrl = &quot;http://&quot; + influxHost + &quot;:&quot; + influxPort + &quot;/query?db=&quot; + db + &quot;&amp;q=&quot; + encodedTimeQuery;
+
+String auth = user + &quot;:&quot; + pass;
+String basicAuth = &quot;Basic &quot; + new String(Base64.getEncoder().encode(auth.getBytes(&quot;UTF-8&quot;)));
+
+URLConnection con = new URL(timeQueryUrl).openConnection();
+con.setRequestProperty(&quot;Authorization&quot;, basicAuth);
+BufferedReader in = new BufferedReader(new InputStreamReader(con.getInputStream()));
+StringBuilder response = new StringBuilder();
+String line;
+while ((line = in.readLine()) != null) {
+    response.append(line);
+}
+in.close();
+String timestampResp = response.toString();
+log.info(&quot;[DEBUG] Timestamp query response:\n&quot; + timestampResp);
+
+// --- Extract ISO timestamps ---
+Pattern timePattern = Pattern.compile(&quot;\&quot;time\&quot;\\s*:\\s*\&quot;([^\&quot;]+)\&quot;&quot;);
+Matcher timeMatch = timePattern.matcher(timestampResp);
+
+String startISO = null;
+String endISO = null;
+if (timeMatch.find()) startISO = timeMatch.group(1);
+if (timeMatch.find()) endISO = timeMatch.group(1);
+
+if (startISO == null || endISO == null) {
+    log.error(&quot;[ERROR] Failed to extract both start and end timestamps.&quot;);
+    return;
+}
+log.info(&quot;[TIME] start=&quot; + startISO + &quot;, end=&quot; + endISO);
+
+// --- Convert to epoch ---
+SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyy-MM-dd&apos;T&apos;HH:mm:ss&apos;Z&apos;&quot;);
+sdf.setTimeZone(java.util.TimeZone.getTimeZone(&quot;UTC&quot;));
+long startTimeMs = sdf.parse(startISO).getTime();
+long endTimeMs   = sdf.parse(endISO).getTime();
+double durationSec = (endTimeMs - startTimeMs) / 1000.0;
+
+// --- Encode and build metric query ---
+String influxQuery = &quot;SELECT mean(\&quot;responseTime\&quot;), percentile(\&quot;responseTime\&quot;, 95), percentile(\&quot;responseTime\&quot;, 90), percentile(\&quot;responseTime\&quot;, 75), &quot; +
+    &quot;max(\&quot;responseTime\&quot;), min(\&quot;responseTime\&quot;), count(\&quot;responseTime\&quot;), sum(\&quot;errorCount\&quot;) &quot; +
+    &quot;FROM jmeter WHERE \&quot;run_id\&quot; = &apos;&quot; + runId + &quot;&apos; AND time &gt;= &apos;&quot; + startISO + &quot;&apos; AND time &lt;= &apos;&quot; + endISO + &quot;&apos;&quot;;
+String encodedMetricQuery = influxQuery.replace(&quot; &quot;, &quot;%20&quot;).replace(&quot;\&quot;&quot;, &quot;%22&quot;).replace(&quot;=&quot;, &quot;%3D&quot;).replace(&quot;&apos;&quot;, &quot;%27&quot;);
+String metricQueryUrl = &quot;http://&quot; + influxHost + &quot;:&quot; + influxPort + &quot;/query?db=&quot; + db + &quot;&amp;q=&quot; + encodedMetricQuery;
+
+URLConnection metricCon = new URL(metricQueryUrl).openConnection();
+metricCon.setRequestProperty(&quot;Authorization&quot;, basicAuth);
+BufferedReader metricReader = new BufferedReader(new InputStreamReader(metricCon.getInputStream()));
+StringBuilder metricResp = new StringBuilder();
+while ((line = metricReader.readLine()) != null) {
+    metricResp.append(line);
+}
+metricReader.close();
+
+String metricsJson = metricResp.toString();
+log.info(&quot;[DEBUG] Metric response:\n&quot; + metricsJson);
+
+// --- Parse values ---
+Pattern p = Pattern.compile(&quot;\\[(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?)]&quot;);
+Matcher m = p.matcher(metricsJson);
+
+if (!m.find()) {
+    log.error(&quot;[ERROR] Failed to parse metrics.&quot;);
+    return;
+}
+
+double avgRT   = Double.parseDouble(m.group(1));
+double p95RT   = Double.parseDouble(m.group(3));
+double p90RT   = Double.parseDouble(m.group(5));
+double p75RT   = Double.parseDouble(m.group(7));
+double maxRT   = Double.parseDouble(m.group(9));
+double minRT   = Double.parseDouble(m.group(11));
+long   countRT = Long.parseLong(m.group(13).split(&quot;\\.&quot;)[0]);
+long   errCnt  = Long.parseLong(m.group(15).split(&quot;\\.&quot;)[0]);
+
+log.info(String.format(&quot;[SUMMARY] avg=%.2f p95=%.2f p90=%.2f p75=%.2f max=%.2f min=%.2f count=%d errors=%d&quot;,
+    avgRT, p95RT, p90RT, p75RT, maxRT, minRT, countRT, errCnt));
+
+double errorRate = (countRT &gt; 0) ? ((double) errCnt / countRT) : 0;
+double throughput = (durationSec &gt; 0) ? (countRT / durationSec) : 0;
+String testStatus = (errorRate &gt; 0.05) ? &quot;fail&quot; : &quot;pass&quot;;
+
+// --- Line protocol for summary ---
+String summaryLine = String.format(
+    &quot;jmeter_run_summary,test_name=%s,env=%s,run_id=%s,schedule=%s,application=%s,build_id=%s &quot; +
+    &quot;start_time=%d,end_time=%d,duration_sec=%.0f,avg_response_time=%.2f,&quot; +
+    &quot;p95_response_time=%.2f,p90_response_time=%.2f,p75_response_time=%.2f,&quot; +
+    &quot;max_response_time=%.2f,min_response_time=%.2f,throughput_rps=%.2f,error_rate=%.4f,&quot; +
+    &quot;success_count=%d,error_count=%d,test_status=\&quot;%s\&quot;&quot;,
+    testName, env, runId, schedule, appName, buildId,
+    startTimeMs, endTimeMs, durationSec, avgRT, p95RT, p90RT, p75RT,
+    maxRT, minRT, throughput, errorRate, (countRT - errCnt), errCnt, testStatus
+);
+
+log.info(&quot;[POST] Line protocol:\n&quot; + summaryLine);
+
+// --- Post to Influx ---
+try {
+    URLConnection postCon = new URL(&quot;http://&quot; + influxHost + &quot;:&quot; + influxPort + &quot;/write?db=&quot; + db).openConnection();
+    postCon.setDoOutput(true);
+    postCon.setRequestProperty(&quot;Authorization&quot;, basicAuth);
+    postCon.setRequestProperty(&quot;Content-Type&quot;, &quot;text/plain&quot;);
+
+    OutputStream os = postCon.getOutputStream();
+    os.write(summaryLine.getBytes(&quot;UTF-8&quot;));
+    os.flush();
+    os.close();
+
+    InputStream is = postCon.getInputStream(); // triggers request
+    is.close();
+
+    log.info(&quot;[INFO] Summary successfully posted to InfluxDB.&quot;);
+} catch (Exception e) {
+    log.error(&quot;[EXCEPTION] Failed to post summary: &quot; + e.getMessage());
+}
+</stringProp>
+          <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+        </BeanShellSampler>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="HTTP Request : read time window for specific run_id">
+          <stringProp name="TestPlan.comments">need proper samplers simulator to fetch</stringProp>
+          <stringProp name="HTTPSampler.domain">${_influx_host}</stringProp>
+          <stringProp name="HTTPSampler.port">${_influx_port}</stringProp>
+          <stringProp name="HTTPSampler.protocol">${_influx_protocol}</stringProp>
+          <stringProp name="HTTPSampler.path">query</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="q" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">true</boolProp>
+                <stringProp name="Argument.value">SELECT first(&quot;startedT&quot;), last(&quot;endedT&quot;) FROM jmeter WHERE &quot;run_id&quot; =   &apos;${_run_id}&apos; </stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">q</stringProp>
+              </elementProp>
+              <elementProp name="db" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">${_influx_database}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">db</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Authorization</stringProp>
+                <stringProp name="Header.value">Basic base64(admin:admin123)</stringProp>
+              </elementProp>
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">text/plain</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="HTTP Request : read metrics for specific run_id" enabled="false">
+          <stringProp name="TestPlan.comments">http://localhost:8086/write?db=jmeter</stringProp>
+          <stringProp name="HTTPSampler.domain">${_influx_host}</stringProp>
+          <stringProp name="HTTPSampler.port">${_influx_port}</stringProp>
+          <stringProp name="HTTPSampler.protocol">${_influx_protocol}</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="q" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">true</boolProp>
+                <stringProp name="Argument.value">SELECT mean(&quot;responseTime&quot;), percentile(&quot;responseTime&quot;,95), percentile(&quot;responseTime&quot;,90), percentile(&quot;responseTime&quot;,75), max(&quot;responseTime&quot;), min(&quot;responseTime&quot;), count(&quot;responseTime&quot;), sum(&quot;errorCount&quot;) FROM jmeter WHERE &quot;run_id&quot; = &apos;${_run_id}&apos; AND time &gt;= &apos;&lt;start_ISO&gt;&apos; AND time &lt;= &apos;&lt;end_ISO&gt;&apos;</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">q</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Authorization</stringProp>
+                <stringProp name="Header.value">Basic base64(admin:admin123)</stringProp>
+              </elementProp>
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">text/plain</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+        </hashTree>
+        <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="BeanShell Sampler : InfluxDB summarize" enabled="false">
+          <stringProp name="BeanShellSampler.query">import java.util.regex.*;
+import java.text.SimpleDateFormat;
+
+// --- Inputs ---
+String timestampResp = prev.getResponseDataAsString(); // from first sampler (timestamps)
+String metricsJson = vars.get(&quot;metric_json&quot;);          // stored via JSON Extractor from 2nd sampler
+
+// --- Extract ISO timestamps ---
+Pattern timePattern = Pattern.compile(&quot;\&quot;time\&quot;\\s*:\\s*\&quot;([^\&quot;]+)\&quot;&quot;);
+Matcher timeMatch = timePattern.matcher(timestampResp);
+
+String startISO = null;
+String endISO = null;
+if (timeMatch.find()) startISO = timeMatch.group(1);
+if (timeMatch.find()) endISO = timeMatch.group(1);
+
+if (startISO == null || endISO == null) {
+    log.error(&quot;[ERROR] Failed to extract both start and end timestamps.&quot;);
+    return;
+}
+vars.put(&quot;startISO&quot;, startISO);
+vars.put(&quot;endISO&quot;, endISO);
+log.info(&quot;[TIME] start=&quot; + startISO + &quot;, end=&quot; + endISO);
+
+// --- Convert to epoch ---
+SimpleDateFormat sdf = new SimpleDateFormat(&quot;yyyy-MM-dd&apos;T&apos;HH:mm:ss&apos;Z&apos;&quot;);
+sdf.setTimeZone(java.util.TimeZone.getTimeZone(&quot;UTC&quot;));
+long startTimeMs = sdf.parse(startISO).getTime();
+long endTimeMs   = sdf.parse(endISO).getTime();
+double durationSec = (endTimeMs - startTimeMs) / 1000.0;
+
+// --- Parse metrics JSON ---
+Pattern p = Pattern.compile(&quot;\\[(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?),?(\\d+(\\.\\d+)?)]&quot;);
+Matcher m = p.matcher(metricsJson);
+
+if (!m.find()) {
+    log.error(&quot;[ERROR] Failed to parse metrics JSON.&quot;);
+    return;
+}
+
+double avgRT   = Double.parseDouble(m.group(1));
+double p95RT   = Double.parseDouble(m.group(3));
+double p90RT   = Double.parseDouble(m.group(5));
+double p75RT   = Double.parseDouble(m.group(7));
+double maxRT   = Double.parseDouble(m.group(9));
+double minRT   = Double.parseDouble(m.group(11));
+long   countRT = Long.parseLong(m.group(13).split(&quot;\\.&quot;)[0]);
+long   errCnt  = Long.parseLong(m.group(15).split(&quot;\\.&quot;)[0]);
+
+double errorRate = (countRT &gt; 0) ? ((double) errCnt / countRT) : 0;
+double throughput = (durationSec &gt; 0) ? (countRT / durationSec) : 0;
+String testStatus = (errorRate &gt; 0.05) ? &quot;fail&quot; : &quot;pass&quot;;
+
+// --- Compose final line protocol ---
+String line = String.format(
+    &quot;jmeter_run_summary,test_name=%s,env=%s,run_id=%s,schedule=%s,application=%s,build_id=%s &quot; +
+    &quot;start_time=%d,end_time=%d,duration_sec=%.0f,avg_response_time=%.2f,&quot; +
+    &quot;p95_response_time=%.2f,p90_response_time=%.2f,p75_response_time=%.2f,&quot; +
+    &quot;max_response_time=%.2f,min_response_time=%.2f,throughput_rps=%.2f,error_rate=%.4f,&quot; +
+    &quot;success_count=%d,error_count=%d,test_status=\&quot;%s\&quot;&quot;,
+    vars.get(&quot;_test_name&quot;), vars.get(&quot;_env&quot;), vars.get(&quot;_run_id&quot;), vars.get(&quot;_test_schedule&quot;),
+    vars.get(&quot;_project_name&quot;), vars.get(&quot;_build_id&quot;) != null ? vars.get(&quot;_build_id&quot;) : &quot;unknown&quot;,
+    startTimeMs, endTimeMs, durationSec, avgRT, p95RT, p90RT, p75RT,
+    maxRT, minRT, throughput, errorRate, (countRT - errCnt), errCnt, testStatus
+);
+vars.put(&quot;influx_line&quot;, line);
+log.info(&quot;[SUMMARY] Line protocol:\n&quot; + line);
+</stringProp>
+          <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+        </BeanShellSampler>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="HTTP Request : write summary into influxDB" enabled="false">
+          <stringProp name="TestPlan.comments">http://localhost:8086/write?db=jmeter</stringProp>
+          <stringProp name="HTTPSampler.domain">${_influx_host}</stringProp>
+          <stringProp name="HTTPSampler.port">${_influx_port}</stringProp>
+          <stringProp name="HTTPSampler.protocol">${_influx_protocol}</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">${summary_line}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Authorization</stringProp>
+                <stringProp name="Header.value">Basic base64(admin:admin123)</stringProp>
+              </elementProp>
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">text/plain</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <objProp>
+          <name>saveConfig</name>
+          <value class="SampleSaveConfiguration">
+            <time>true</time>
+            <latency>true</latency>
+            <timestamp>true</timestamp>
+            <success>true</success>
+            <label>true</label>
+            <code>true</code>
+            <message>true</message>
+            <threadName>true</threadName>
+            <dataType>true</dataType>
+            <encoding>false</encoding>
+            <assertions>true</assertions>
+            <subresults>true</subresults>
+            <responseData>false</responseData>
+            <samplerData>false</samplerData>
+            <xml>false</xml>
+            <fieldNames>true</fieldNames>
+            <responseHeaders>false</responseHeaders>
+            <requestHeaders>false</requestHeaders>
+            <responseDataOnError>false</responseDataOnError>
+            <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+            <assertionsResultsToSave>0</assertionsResultsToSave>
+            <bytes>true</bytes>
+            <sentBytes>true</sentBytes>
+            <url>true</url>
+            <threadCounts>true</threadCounts>
+            <idleTime>true</idleTime>
+            <connectTime>true</connectTime>
+          </value>
+        </objProp>
+        <stringProp name="filename"></stringProp>
+      </ResultCollector>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

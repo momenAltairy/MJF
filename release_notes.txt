@@ -1,0 +1,3 @@
+new in release 0.2 beta:
+==========================
+1. Fix the Influx DB tagging

@@ -1,0 +1,469 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Modular Framework Main Plan">
+      <stringProp name="TestPlan.comments">Closed model/system simulation
+Fixed nuber of users
+  L---------&gt; % distribution of the count for workload distribution
+Common think time
+Common pace time
+test data and connection data to be handled by each &quot;user scenario&quot; fragment</stringProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+    </TestPlan>
+    <hashTree>
+      <Arguments guiclass="ArgumentsPanel" testclass="Arguments" testname="Input Properties Default">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="_run_id" elementType="Argument">
+            <stringProp name="Argument.name">_run_id</stringProp>
+            <stringProp name="Argument.value">${__P(_run_id,tmp)}	</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_env" elementType="Argument">
+            <stringProp name="Argument.name">_env</stringProp>
+            <stringProp name="Argument.value">${__P(_env,qa)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_project_name" elementType="Argument">
+            <stringProp name="Argument.name">_project_name</stringProp>
+            <stringProp name="Argument.value">${__P(_project_name,proj)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_test_name" elementType="Argument">
+            <stringProp name="Argument.name">_test_name</stringProp>
+            <stringProp name="Argument.value">${__P(_test_name,test)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_test_schedule" elementType="Argument">
+            <stringProp name="Argument.name">_test_schedule</stringProp>
+            <stringProp name="Argument.value">${__P(_test_schedule,sched)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_user_think_time_s" elementType="Argument">
+            <stringProp name="Argument.name">_user_think_time_s</stringProp>
+            <stringProp name="Argument.value">${__P(_user_think_time_s,3)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_user_pace_time_s" elementType="Argument">
+            <stringProp name="Argument.name">_user_pace_time_s</stringProp>
+            <stringProp name="Argument.value">${__P(_user_pace_time_s,5)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_protocol" elementType="Argument">
+            <stringProp name="Argument.name">_influx_protocol</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_protocol,http)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_host" elementType="Argument">
+            <stringProp name="Argument.name">_influx_host</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_host,localhost)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_port" elementType="Argument">
+            <stringProp name="Argument.name">_influx_port</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_port,8086)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_database" elementType="Argument">
+            <stringProp name="Argument.name">_influx_database</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_database,jmeter)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_username" elementType="Argument">
+            <stringProp name="Argument.name">_influx_username</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_username,admin)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="_influx_password" elementType="Argument">
+            <stringProp name="Argument.name">_influx_password</stringProp>
+            <stringProp name="Argument.value">${__P(_influx_password,admin123)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </Arguments>
+      <hashTree/>
+      <CacheManager guiclass="CacheManagerGui" testclass="CacheManager" testname="HTTP Cache Manager" enabled="true">
+        <boolProp name="clearEachIteration">false</boolProp>
+        <boolProp name="useExpires">true</boolProp>
+        <boolProp name="CacheManager.controlledByThread">false</boolProp>
+      </CacheManager>
+      <hashTree/>
+      <CookieManager guiclass="CookiePanel" testclass="CookieManager" testname="HTTP Cookie Manager" enabled="true">
+        <collectionProp name="CookieManager.cookies"/>
+        <boolProp name="CookieManager.clearEachIteration">false</boolProp>
+        <boolProp name="CookieManager.controlledByThreadGroup">false</boolProp>
+      </CookieManager>
+      <hashTree/>
+      <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Users Think Time" enabled="true">
+        <stringProp name="ConstantTimer.delay">${_user_think_time_s}000</stringProp>
+      </ConstantTimer>
+      <hashTree/>
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="Warmup" enabled="true">
+        <stringProp name="ThreadGroup.num_threads">${__P(_warmup_users,10)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${__P(_warmup_users,10)}</stringProp>
+        <stringProp name="ThreadGroup.duration">${__P(_warmup_duration_s,300)}</stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <boolProp name="ThreadGroup.scheduler">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">stoptest</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <intProp name="LoopController.loops">-1</intProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </SetupThreadGroup>
+      <hashTree>
+        <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Init (only once)" enabled="true"/>
+        <hashTree>
+          <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="Workload Parser" enabled="true">
+            <stringProp name="BeanShellSampler.query">import java.io.*;
+import java.util.*;
+import org.apache.jmeter.services.FileServer;
+
+// Check if already initialized
+if (props.get(&quot;scenario_list_initialized&quot;) == null) {
+    
+    // Mark as initialized
+    props.put(&quot;scenario_list_initialized&quot;, &quot;true&quot;);
+
+    // Get base directory (same as .jmx)
+    String basePath = FileServer.getFileServer().getBaseDir();
+
+    // Read workload.csv
+    BufferedReader reader = new BufferedReader(new FileReader(basePath + &quot;/workload.csv&quot;));
+    reader.readLine(); // skip header
+
+    // Use raw type List for Beanshell compatibility
+    distList = new ArrayList();
+
+    while ((line = reader.readLine()) != null) {
+        parts = line.split(&quot;,&quot;);
+        scenario = parts[0].trim();
+        perc = Integer.parseInt(parts[1].trim());
+        for (i = 0; i &lt; perc; i++) {
+            distList.add(scenario);
+        }
+    }
+    reader.close();
+
+    // Shuffle
+    Collections.shuffle(distList, new Random(System.currentTimeMillis()));
+
+    // Convert to comma-separated string
+    sb = new StringBuilder();
+    for (i = 0; i &lt; distList.size(); i++) {
+        sb.append(distList.get(i));
+        if (i &lt; distList.size() - 1) sb.append(&quot;,&quot;);
+    }
+
+    // Store in properties
+    props.put(&quot;scenario_list&quot;, sb.toString());
+    props.put(&quot;scenario_index&quot;, &quot;0&quot;);
+}
+
+SampleResult.setIgnore();  // Tells JMeter not to log this sample
+</stringProp>
+            <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+          </BeanShellSampler>
+          <hashTree/>
+        </hashTree>
+        <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="Scenario selector" enabled="true">
+          <stringProp name="BeanShellSampler.query">// Get current index
+int index = Integer.parseInt(props.get(&quot;scenario_index&quot;));
+String[] list = props.get(&quot;scenario_list&quot;).split(&quot;,&quot;);
+
+if (index &lt; list.length) {
+    props.put(&quot;selected_scenario&quot;, list[index]);
+    props.put(&quot;scenario_index&quot;, String.valueOf(index + 1));
+} else {
+    // Loop around if more threads than slots
+    props.put(&quot;selected_scenario&quot;, list[index % list.length]);
+    props.put(&quot;scenario_index&quot;, String.valueOf(index + 1));
+}
+SampleResult.setIgnore();  // Tells JMeter not to log this sample</stringProp>
+          <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+        </BeanShellSampler>
+        <hashTree/>
+        <IncludeController guiclass="IncludeControllerGui" testclass="IncludeController" testname="Pick and run scenario (module)" enabled="true">
+          <stringProp name="IncludeController.includepath">scenarios.jmx</stringProp>
+        </IncludeController>
+        <hashTree/>
+        <TestAction guiclass="TestActionGui" testclass="TestAction" testname="User Pace Time" enabled="true">
+          <intProp name="ActionProcessor.action">1</intProp>
+          <intProp name="ActionProcessor.target">0</intProp>
+          <stringProp name="ActionProcessor.duration">${_user_pace_time_s}000</stringProp>
+        </TestAction>
+        <hashTree/>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Main Schedule">
+        <stringProp name="ThreadGroup.num_threads">${__P(_users,100)}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${__P(_rampup_period_s,300)}</stringProp>
+        <stringProp name="ThreadGroup.duration">${__P(_run_duration_s,3900)}</stringProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <boolProp name="ThreadGroup.scheduler">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">startnextloop</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <intProp name="LoopController.loops">-1</intProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <OnceOnlyController guiclass="OnceOnlyControllerGui" testclass="OnceOnlyController" testname="Init (only once)" enabled="true"/>
+        <hashTree>
+          <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="Init run info" enabled="true">
+            <stringProp name="BeanShellSampler.query">import java.net.InetAddress;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+
+// Get hostname
+try {
+    String hostname = InetAddress.getLocalHost().getHostName();
+    vars.put(&quot;lg_name&quot;, hostname);
+} catch (Exception e) {
+    vars.put(&quot;lg_name&quot;, &quot;unknown&quot;);
+}
+
+SampleResult.setIgnore();  // Tells JMeter not to log this sample</stringProp>
+            <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+          </BeanShellSampler>
+          <hashTree/>
+          <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="Workload Parser" enabled="true">
+            <stringProp name="BeanShellSampler.query">import java.io.*;
+import java.util.*;
+import org.apache.jmeter.services.FileServer;
+
+// Check if already initialized
+if (props.get(&quot;scenario_list_initialized&quot;) == null) {
+    
+    // Mark as initialized
+    props.put(&quot;scenario_list_initialized&quot;, &quot;true&quot;);
+
+    // Get base directory (same as .jmx)
+    String basePath = FileServer.getFileServer().getBaseDir();
+
+    // Read workload.csv
+    BufferedReader reader = new BufferedReader(new FileReader(basePath + &quot;/workload.csv&quot;));
+    reader.readLine(); // skip header
+
+    // Use raw type List for Beanshell compatibility
+    distList = new ArrayList();
+
+    while ((line = reader.readLine()) != null) {
+        parts = line.split(&quot;,&quot;);
+        scenario = parts[0].trim();
+        perc = Integer.parseInt(parts[1].trim());
+        for (i = 0; i &lt; perc; i++) {
+            distList.add(scenario);
+        }
+    }
+    reader.close();
+
+    // Shuffle
+    Collections.shuffle(distList, new Random(System.currentTimeMillis()));
+
+    // Convert to comma-separated string
+    sb = new StringBuilder();
+    for (i = 0; i &lt; distList.size(); i++) {
+        sb.append(distList.get(i));
+        if (i &lt; distList.size() - 1) sb.append(&quot;,&quot;);
+    }
+
+    // Store in properties
+    props.put(&quot;scenario_list&quot;, sb.toString());
+    props.put(&quot;scenario_index&quot;, &quot;0&quot;);
+}
+
+SampleResult.setIgnore();  // Tells JMeter not to log this sample
+</stringProp>
+            <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+          </BeanShellSampler>
+          <hashTree/>
+        </hashTree>
+        <BeanShellSampler guiclass="BeanShellSamplerGui" testclass="BeanShellSampler" testname="Scenario selector" enabled="true">
+          <stringProp name="BeanShellSampler.query">// Get current index
+int index = Integer.parseInt(props.get(&quot;scenario_index&quot;));
+String[] list = props.get(&quot;scenario_list&quot;).split(&quot;,&quot;);
+
+if (index &lt; list.length) {
+    props.put(&quot;selected_scenario&quot;, list[index]);
+    props.put(&quot;scenario_index&quot;, String.valueOf(index + 1));
+} else {
+    // Loop around if more threads than slots
+    props.put(&quot;selected_scenario&quot;, list[index % list.length]);
+    props.put(&quot;scenario_index&quot;, String.valueOf(index + 1));
+}
+
+SampleResult.setIgnore();  // Tells JMeter not to log this sample</stringProp>
+          <boolProp name="BeanShellSampler.resetInterpreter">true</boolProp>
+        </BeanShellSampler>
+        <hashTree/>
+        <IncludeController guiclass="IncludeControllerGui" testclass="IncludeController" testname="Pick and run scenario (module)">
+          <stringProp name="IncludeController.includepath">scenarios.jmx</stringProp>
+        </IncludeController>
+        <hashTree/>
+        <TestAction guiclass="TestActionGui" testclass="TestAction" testname="User Pace Time" enabled="true">
+          <intProp name="ActionProcessor.action">1</intProp>
+          <intProp name="ActionProcessor.target">0</intProp>
+          <stringProp name="ActionProcessor.duration">${_user_pace_time_s}000</stringProp>
+        </TestAction>
+        <hashTree/>
+        <ResultCollector guiclass="SimpleDataWriter" testclass="ResultCollector" testname="Resuts Writer" enabled="true">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>false</message>
+              <threadName>true</threadName>
+              <dataType>false</dataType>
+              <encoding>false</encoding>
+              <assertions>false</assertions>
+              <subresults>true</subresults>
+              <responseData>false</responseData>
+              <samplerData>false</samplerData>
+              <xml>false</xml>
+              <fieldNames>true</fieldNames>
+              <responseHeaders>false</responseHeaders>
+              <requestHeaders>false</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>false</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>true</url>
+              <threadCounts>true</threadCounts>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename">~/out/${__P(_run_id,tmp)}/results.csv </stringProp>
+        </ResultCollector>
+        <hashTree/>
+        <ResultCollector guiclass="SimpleDataWriter" testclass="ResultCollector" testname="Errors Writer">
+          <boolProp name="ResultCollector.error_logging">true</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>true</message>
+              <threadName>true</threadName>
+              <dataType>true</dataType>
+              <encoding>true</encoding>
+              <assertions>true</assertions>
+              <subresults>true</subresults>
+              <responseData>true</responseData>
+              <samplerData>true</samplerData>
+              <xml>true</xml>
+              <fieldNames>false</fieldNames>
+              <responseHeaders>true</responseHeaders>
+              <requestHeaders>true</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>true</url>
+              <fileName>true</fileName>
+              <hostname>true</hostname>
+              <threadCounts>true</threadCounts>
+              <sampleCount>true</sampleCount>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename">~/out/${__P(_run_id,tmp)}/errors.xml </stringProp>
+        </ResultCollector>
+        <hashTree/>
+        <BackendListener guiclass="BackendListenerGui" testclass="BackendListener" testname="Backend Listener">
+          <elementProp name="arguments" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="influxdbMetricsSender" elementType="Argument">
+                <stringProp name="Argument.name">influxdbMetricsSender</stringProp>
+                <stringProp name="Argument.value">org.apache.jmeter.visualizers.backend.influxdb.HttpMetricsSender</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="influxdbUrl" elementType="Argument">
+                <stringProp name="Argument.name">influxdbUrl</stringProp>
+                <stringProp name="Argument.value">${_influx_protocol}://${_influx_host}:${_influx_port}/write?db=${_influx_database}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="application" elementType="Argument">
+                <stringProp name="Argument.name">application</stringProp>
+                <stringProp name="Argument.value">${_project_name}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="measurement" elementType="Argument">
+                <stringProp name="Argument.name">measurement</stringProp>
+                <stringProp name="Argument.value">jmeter</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="summaryOnly" elementType="Argument">
+                <stringProp name="Argument.name">summaryOnly</stringProp>
+                <stringProp name="Argument.value">false</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="samplersRegex" elementType="Argument">
+                <stringProp name="Argument.name">samplersRegex</stringProp>
+                <stringProp name="Argument.value">.*</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="percentiles" elementType="Argument">
+                <stringProp name="Argument.name">percentiles</stringProp>
+                <stringProp name="Argument.value">95;90;75</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="testTitle" elementType="Argument">
+                <stringProp name="Argument.name">testTitle</stringProp>
+                <stringProp name="Argument.value">Test name</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="eventTags" elementType="Argument">
+                <stringProp name="Argument.name">eventTags</stringProp>
+                <stringProp name="Argument.value"></stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="TAG_env" elementType="Argument">
+                <stringProp name="Argument.name">TAG_env</stringProp>
+                <stringProp name="Argument.value">${_env}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="TAG_lg_name" elementType="Argument">
+                <stringProp name="Argument.name">TAG_lg_name</stringProp>
+                <stringProp name="Argument.value">${lg_name}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="TAG_schedule" elementType="Argument">
+                <stringProp name="Argument.name">TAG_schedule</stringProp>
+                <stringProp name="Argument.value">${_test_schedule}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="test_name" elementType="Argument">
+                <stringProp name="Argument.name">test_name</stringProp>
+                <stringProp name="Argument.value">${_test_name}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+              <elementProp name="TAG_run_id" elementType="Argument">
+                <stringProp name="Argument.name">TAG_run_id</stringProp>
+                <stringProp name="Argument.value">${_run_id}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="classname">org.apache.jmeter.visualizers.backend.influxdb.InfluxdbBackendListenerClient</stringProp>
+        </BackendListener>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
